@@ -2,9 +2,6 @@ name: Аудит сайта (перед финалом)
 # Собирает сайт из этой ветки (как pages.yml), раздаёт его локально по тому же пути
 # и прогоняет audit/site-audit.mjs: скриншоты, ошибки консоли, битые ссылки, вылезание по ширине.
 on:
-  push:
-    branches: [claude/project-thread-cughe2]
-    paths: ['audit/site-audit.mjs', '.github/workflows/site-audit.yml']
   workflow_dispatch:
 permissions:
   contents: write
