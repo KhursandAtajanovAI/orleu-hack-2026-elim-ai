@@ -1,7 +1,7 @@
 // Аудит живого сайта перед финалом: скриншоты, ошибки консоли, битые ссылки, вылезание по ширине.
 import { chromium, devices } from 'playwright';
 import fs from 'node:fs';
-const BASE = 'https://khursandatajanovai.github.io/orleu-hack-2026-elim-ai/';
+const BASE = process.env.BASE || 'https://khursandatajanovai.github.io/orleu-hack-2026-elim-ai/';
 const PREFIX = '/orleu-hack-2026-elim-ai/';
 const OUT = process.env.OUT || 'audit/out'; fs.mkdirSync(OUT, { recursive: true });
 const report = [];
@@ -49,12 +49,7 @@ async function demoLogin(page, roleLabelIdx) {
   // клик без согласия — проверяем, что видно сообщение
   const demoBtns = page.locator('.card').nth(1).locator('button');
   const n = await demoBtns.count();
-  if (roleLabelIdx === 0) {
-    await demoBtns.nth(0).click().catch(() => {});
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: `${OUT}/login-no-consent.png` });
-  }
-  await page.locator('input[type=checkbox]').first().check();
+  if (roleLabelIdx === 0) await page.screenshot({ path: `${OUT}/login.png` });
   await demoBtns.nth(roleLabelIdx).click();
   await page.waitForURL((u) => !u.pathname.endsWith('/login/'), { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(3000);

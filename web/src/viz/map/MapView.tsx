@@ -737,28 +737,6 @@ function buildLayers(L: Live, truckMesh: ReturnType<typeof buildTruckMesh>, vs: 
         updateTriggers: { getFillColor: [sel], getElevation: [Math.round(L.zoom * 4)] },
         material: { ambient: 0.5, diffuse: 0.7, shininess: 20 },
       }),
-      new TextLayer({
-        id: 'facility-labels',
-        data: d.facilities,
-        getPosition: (f: MapFacility) => [f.lon, f.lat, FACILITY_HEIGHT[f.type] * Math.min(4, Math.max(1, Math.pow(2, 14.5 - L.zoom))) + 25],
-        updateTriggers: { getPosition: [Math.round(L.zoom * 4)] },
-        getText: (f: MapFacility) => f.name,
-        getSize: 12,
-        getColor: textColor,
-        background: true,
-        getBackgroundColor: bg,
-        backgroundPadding: [5, 3],
-        getPixelOffset: [0, -6],
-        characterSet: 'auto',
-        fontFamily: 'system-ui, sans-serif',
-        fontWeight: 600,
-        billboard: true,
-        sizeUnits: 'pixels',
-        maxWidth: 240,
-        wordBreak: 'break-word',
-        parameters: { depthCompare: 'always' },
-        visible: L.zoom > 11.5,
-      }),
     );
   }
 
@@ -910,6 +888,31 @@ function buildLayers(L: Live, truckMesh: ReturnType<typeof buildTruckMesh>, vs: 
       }),
     );
   }
+  // подписи объектов — последними, чтобы маркеры площадок и машин их не перекрывали
+  if (L.layers.facilities) out.push(
+    new TextLayer({
+      id: 'facility-labels',
+      data: d.facilities,
+      getPosition: (f: MapFacility) => [f.lon, f.lat, FACILITY_HEIGHT[f.type] * Math.min(4, Math.max(1, Math.pow(2, 14.5 - L.zoom))) + 25],
+      updateTriggers: { getPosition: [Math.round(L.zoom * 4)] },
+      getText: (f: MapFacility) => f.name,
+      getSize: 12,
+      getColor: textColor,
+      background: true,
+      getBackgroundColor: bg,
+      backgroundPadding: [5, 3],
+      getPixelOffset: [0, -6],
+      characterSet: 'auto',
+      fontFamily: 'system-ui, sans-serif',
+      fontWeight: 600,
+      billboard: true,
+      sizeUnits: 'pixels',
+      maxWidth: 240,
+      wordBreak: 'break-word',
+      parameters: { depthCompare: 'always' },
+      visible: L.zoom > 11.5,
+    }),
+  );
   return out;
 }
 

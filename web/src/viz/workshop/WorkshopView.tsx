@@ -172,15 +172,15 @@ export default function WorkshopView() {
       )}
 
       {/* верхняя панель */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-3">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[40] flex flex-wrap items-start justify-between gap-2 p-3">
         <TopBar current="workshop" />
-        <div className="pointer-events-auto flex flex-wrap gap-2">
+        <div className="pointer-events-auto flex gap-2">
           <button className={`btn ${tour ? 'btn-primary' : ''}`} onClick={() => setTour((v) => !v)}>
             {tour ? '■ ' + t('workshop.tour.stop') : '▶ ' + t('workshop.tour.start')}
           </button>
           <button className="btn" onClick={() => setRunning((v) => !v)}>
-            {running ? '❚❚ ' : '▶ '}
-            {t(running ? 'workshop.flow.on' : 'workshop.flow.off')}
+            {running ? '❚❚' : '▶'}
+            <span className="hidden sm:inline">{t(running ? 'workshop.flow.on' : 'workshop.flow.off')}</span>
           </button>
           <button
             className="btn"
@@ -189,13 +189,13 @@ export default function WorkshopView() {
               go(-1);
             }}
           >
-            ⤢ {t('workshop.free_camera')}
+            ⤢ <span className="hidden sm:inline">{t('workshop.free_camera')}</span>
           </button>
         </div>
       </div>
 
       {/* список этапов (десктоп) */}
-      <div className="pointer-events-none absolute left-3 top-24 hidden max-h-[calc(100dvh-8rem)] w-[250px] flex-col gap-2 md:flex">
+      <div className="pointer-events-none absolute left-3 top-24 z-[40] hidden max-h-[calc(100dvh-8rem)] w-[250px] flex-col gap-2 md:flex">
         <div className="glass pointer-events-auto overflow-y-auto rounded-2xl p-2 shadow-lg">
           <div className="px-2 pb-1 pt-1 text-[11px] uppercase tracking-wide text-muted">{t('workshop.stages')}</div>
           {STAGES.map((s, i) => (
@@ -219,7 +219,7 @@ export default function WorkshopView() {
       </div>
 
       {/* карточка этапа */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-stretch gap-2 p-3 md:inset-x-auto md:right-3 md:top-24 md:bottom-3 md:w-[380px] md:justify-start">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[40] flex flex-col items-stretch gap-2 p-3 md:inset-x-auto md:right-3 md:top-24 md:bottom-3 md:w-[380px] md:justify-start">
         {mobile && (
           <div className="pointer-events-auto flex gap-1.5 overflow-x-auto pb-1">
             {STAGES.map((s, i) => (
@@ -236,7 +236,7 @@ export default function WorkshopView() {
             ))}
           </div>
         )}
-        <div className="glass pointer-events-auto max-h-[36vh] overflow-y-auto rounded-2xl p-4 shadow-xl md:max-h-full">
+        <div className="glass pointer-events-auto max-h-[34vh] overflow-y-auto rounded-2xl p-4 shadow-xl md:max-h-full">
           {stage ? (
             <>
               <div className="flex items-start gap-3">
@@ -273,7 +273,7 @@ export default function WorkshopView() {
           ) : (
             <>
               <div className="text-lg font-semibold">{t('workshop.title')}</div>
-              <p className="mt-1 text-sm text-muted">{t('workshop.hint')}</p>
+              <p className="mt-1 hidden text-sm text-muted sm:block">{t('workshop.hint')}</p>
               <button className="btn btn-primary mt-3 w-full" onClick={() => go(0)}>
                 {t('workshop.next')} →
               </button>

@@ -7,18 +7,18 @@ import { useAuth } from '@/lib/auth';
 import { configured, supabase } from '@/lib/supabase';
 
 /** Главная: меню зависит от роли (ТЗ 2). Модули потоков C/D/E/F подключаются сюда. */
-const MODULES: { key: string; roles: Role[] | 'all'; href?: string }[] = [
-  { key: 'resident', roles: 'all', href: '/scan/' },
-  { key: 'map', roles: 'all', href: '/map/' },
-  { key: 'workshop', roles: 'all', href: '/workshop/' },
-  { key: 'bonuses', roles: 'all', href: '/bonuses/' },
-  { key: 'shop', roles: 'all', href: '/shop/' },
-  { key: 'recycling', roles: 'all', href: '/recycling/' },
-  { key: 'market', roles: 'all', href: '/market/' },
-  { key: 'driver', roles: ['driver'], href: '/driver/' },
-  { key: 'operator', roles: ['operator'], href: '/operator/' },
-  { key: 'dashboard', roles: ['akimat'], href: '/dashboard/' },
-  { key: 'admin', roles: ['admin'], href: '/admin/' },
+const MODULES: { key: string; icon: string; roles: Role[] | 'all'; href?: string }[] = [
+  { key: 'resident', icon: '📷', roles: 'all', href: '/scan/' },
+  { key: 'map', icon: '🗺️', roles: 'all', href: '/map/' },
+  { key: 'workshop', icon: '🏭', roles: 'all', href: '/workshop/' },
+  { key: 'bonuses', icon: '★', roles: 'all', href: '/bonuses/' },
+  { key: 'shop', icon: '🎁', roles: 'all', href: '/shop/' },
+  { key: 'recycling', icon: '♻', roles: 'all', href: '/recycling/' },
+  { key: 'market', icon: '🤝', roles: 'all', href: '/market/' },
+  { key: 'driver', icon: '🚛', roles: ['driver'], href: '/driver/' },
+  { key: 'operator', icon: '⚖️', roles: ['operator'], href: '/operator/' },
+  { key: 'dashboard', icon: '📊', roles: ['akimat'], href: '/dashboard/' },
+  { key: 'admin', icon: '⚙️', roles: ['admin'], href: '/admin/' },
 ];
 
 export default function Home() {
@@ -40,7 +40,7 @@ export default function Home() {
       {stats && (
         <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {[['collected', stats.collected_t], ['recycled', stats.recycled_t], ['sites', stats.sites], ['cleanliness', stats.avg_cleanliness ?? '—']].map(([k, v]) => (
-            <div key={String(k)} className="card"><div className="text-sm text-slate-500">{t('home.' + k)}</div><div className="text-2xl font-semibold">{String(v)}</div></div>
+            <div key={String(k)} className="card"><div className="text-sm text-slate-500">{t('home.' + k)}</div><div className="text-2xl font-semibold">{v == null || v === '—' || isNaN(Number(v)) ? String(v ?? '—') : Number(v).toLocaleString('ru-RU', { maximumFractionDigits: 2 })}</div></div>
           ))}
         </section>
       )}
@@ -48,11 +48,11 @@ export default function Home() {
         <h2 className="mb-3 text-lg font-semibold">{t('home.modules')}</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((m) => m.href ? (
-            <Link key={m.key} href={m.href} className="card hover:border-brand">{t('modules.' + m.key)}</Link>
+            <Link key={m.key} href={m.href} className="card flex items-center gap-3 hover:border-brand"><span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-xl">{m.icon}</span><span className="font-medium">{t('modules.' + m.key)}</span></Link>
           ) : (
             <div key={m.key} className="card opacity-70">{t('modules.' + m.key)} <span className="text-xs text-slate-500">· {t('modules.soon')}</span></div>
           ))}
-          <a className="card hover:border-brand" href="https://khursandatajanovai.github.io/orleu-hack-2026-elim-ai/api/">{t('modules.api')}</a>
+          <a className="card flex items-center gap-3 hover:border-brand" href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/api/`}><span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-xl">{'</>'}</span><span className="font-medium">{t('modules.api')}</span></a>
         </div>
       </section>
     </div>

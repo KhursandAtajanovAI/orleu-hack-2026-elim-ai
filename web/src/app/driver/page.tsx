@@ -68,11 +68,11 @@ export default function Driver() {
       await sendPickup(job.payload, job.blob);
       return true;
     });
-    const on = () => { setOnline(navigator.onLine); refresh(); setTimeout(() => { refresh(); load(); }, 3000); };
+    const on = () => { setOnline(navigator.onLine); refresh(); setTimeout(() => { refresh(); if (allowed) load(); }, 3000); };
     window.addEventListener('online', on); window.addEventListener('offline', on);
     on();
     return () => { off(); window.removeEventListener('online', on); window.removeEventListener('offline', on); };
-  }, [load]);
+  }, [load, allowed]);
 
   if (authLoading) return <p>{t('app.loading')}</p>;
   if (!session || !allowed) return <div className="card text-red-700">{t('drv.forbidden')}</div>;

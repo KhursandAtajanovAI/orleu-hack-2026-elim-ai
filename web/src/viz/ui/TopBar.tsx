@@ -18,8 +18,10 @@ export function TopBar({ current }: { current: 'map' | 'workshop' | 'home' }) {
   );
   return (
     <header className="glass pointer-events-auto flex items-center gap-1 rounded-2xl px-2 py-1.5 shadow-lg">
-      <Link href="/" className="px-2 text-sm font-bold tracking-tight text-brand">
-        {t('app.name')}
+      <Link href="/" className="flex items-center gap-1.5 px-1.5 text-sm font-bold tracking-tight text-brand">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/icon.svg`} alt="" className="h-6 w-6 rounded-md" />
+        <span className="hidden sm:inline">{t('app.name')}</span>
       </Link>
       {item('/map', 'nav.map', current === 'map')}
       {item('/workshop', 'nav.workshop', current === 'workshop')}
