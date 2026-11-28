@@ -303,8 +303,10 @@ export async function history(api: Api, world: World, router: Router, opts: { da
       const waste = v.plan(wd);
       if (!waste) return null;
       const rng = new Rng(hashSeed(opts.seed, date, v.key));
-      // скриптованные события (ТЗ 14): позавчера v1 смешал раздельный пластик, 3 дня назад v4 уехал на полигон
-      const plan = planTrip(v.key, waste, rng, sc, { mix: d === 2 && v.key === 'v1', landfill: d === 3 && v.key === (wd === 0 ? 'v5' : 'v4') });
+      // скриптованные события (ТЗ 14): позавчера v1 смешал раздельный пластик, 3 дня назад v4 уехал на полигон.
+      // При короткой истории (--days 1–2) события сдвигаются в доступные дни, иначе сценарий зависел бы от дат.
+      const mixDay = Math.min(2, opts.days), landfillDay = Math.min(3, opts.days);
+      const plan = planTrip(v.key, waste, rng, sc, { mix: d === mixDay && v.key === 'v1', landfill: d === landfillDay && v.key === (wd === 0 ? 'v5' : 'v4') });
       const start = dayStart + (6.5 + vi * 0.35) * 3600_000 + rng.range(0, 25) * 60_000;
       const tr = await runTrip(api, router, photos, world.drivers[v.driver - 1], plan, start, rng, date);
       if (!tr) return null;
