@@ -173,4 +173,4 @@ jobs:
           psql postgres://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -X -f test/e2e_checks.sql
       - name: Лог функции
         if: failure()
-        run: cat /tmp/fn.log || true
+        run: grep -v "serving the request" /tmp/fn.log | tail -200 || true
