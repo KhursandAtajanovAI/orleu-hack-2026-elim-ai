@@ -80,7 +80,10 @@ export default function Dashboard() {
   const districts = refs.districts.filter((d) => !f.city_id || d.city_id === f.city_id);
   const carriers = refs.carriers.filter((c) => !f.city_id || !c.city_id || c.city_id === f.city_id);
   const set = (p: Partial<DashFilters>) => setF((o) => ({ ...o, ...p }));
-  const labels = data?.series.map((p) => (p.date ?? '').slice(8, 10) + '.' + (p.date ?? '').slice(5, 7)) ?? [];
+  // текущий день ещё не закончился (вывоз и приёмка идут) — на графике его не показываем, иначе линия «падает в ноль»
+  const today = new Date().toLocaleDateString('sv-SE');
+  const chart = (data?.series ?? []).filter((p, _i, all) => all.length < 2 || (p.date ?? '').slice(0, 10) !== today);
+  const labels = chart.map((p) => (p.date ?? '').slice(8, 10) + '.' + (p.date ?? '').slice(5, 7));
 
   const exportXls = () => {
     if (!data) return;
@@ -160,12 +163,12 @@ export default function Dashboard() {
       ) : (
         <>
           <Kpis s={data.summary} />
-          <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+          <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr] [&>*]:min-w-0">
             <section className="card">
               <h2 className="mb-2 font-semibold">{t('dash.series')}</h2>
               <LineChart labels={labels} unit={t('dash.t')} series={[
-                { key: 'c', label: t('dash.kpi.collected'), color: '#64748B', values: data.series.map((p) => Number(p.collected_t)) },
-                { key: 'r', label: t('dash.realLine'), color: '#0F766E', values: data.series.map((p) => Number(p.real_recycled_t)) },
+                { key: 'c', label: t('dash.kpi.collected'), color: '#64748B', values: chart.map((p) => Number(p.collected_t)) },
+                { key: 'r', label: t('dash.realLine'), color: '#0F766E', values: chart.map((p) => Number(p.real_recycled_t)) },
               ]} />
             </section>
             <section className="card">
@@ -174,7 +177,7 @@ export default function Dashboard() {
                 landfillDirectT={Number((data.summary.current as Record<string, unknown>).landfill_t ?? 0)} />
             </section>
           </div>
-          <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+          <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr] [&>*]:min-w-0">
             <section className="card">
               <h2 className="mb-2 font-semibold">{t('dash.sites')} <span className="text-sm font-normal text-slate-500">· {t('dash.sitesHint')}</span></h2>
               <SitesTable rows={data.sites} onOpen={setSite} />

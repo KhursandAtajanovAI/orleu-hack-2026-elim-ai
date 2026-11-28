@@ -19,11 +19,12 @@ export default function Login() {
   const [training, setTraining] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [demoMsg, setDemoMsg] = useState<string | null>(null);
 
-  async function afterLogin() {
+  async function afterLogin(demoLogin = false) {
     // согласия — отдельными галочками (ТЗ 1)
     const { data } = await supabase().auth.getUser();
-    if (data.user) await supabase().from('profiles').update({ consent_data: consent, consent_training: training }).eq('user_id', data.user.id);
+    if (data.user && !demoLogin) await supabase().from('profiles').update({ consent_data: consent, consent_training: training }).eq('user_id', data.user.id);
     await refresh();
     router.push('/');
   }
@@ -42,21 +43,22 @@ export default function Login() {
   }
 
   async function demo(role: Role) {
-    if (!consent) return setMsg(t('login.consentRequired'));
+    // Демо-вход: тестовый аккаунт, личных данных нет — галочка согласия не блокирует
+    setDemoMsg(null);
     setBusy(true);
     try {
       const s = await api.demoLogin(role);
       await supabase().auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
-      await afterLogin();
+      await afterLogin(true);
     } catch (e) {
-      setMsg((e as Error).message);
+      setDemoMsg((e as Error).message);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-4">
+    <div className="mx-auto flex max-w-md flex-col gap-4">
       <form onSubmit={withPassword} className="card space-y-3">
         <h1 className="text-xl font-semibold">{t('login.title')}</h1>
         <input className="input" type="email" required placeholder={t('login.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -67,12 +69,13 @@ export default function Login() {
         {msg && <p className="text-sm text-red-600">{msg}</p>}
       </form>
       {DEMO_MODE && (
-        <div className="card space-y-3">
+        <div className="card order-first space-y-3 border-brand/40">
           <h2 className="font-semibold">{t('login.demoTitle')}</h2>
           <p className="text-sm text-slate-500">{t('login.demoHint')}</p>
           <div className="grid grid-cols-2 gap-2">
             {DEMO_ROLES.map((r) => <button key={r} className="btn-ghost" disabled={busy} onClick={() => demo(r)}>{t('login.demoAs')} {t('roles.' + r)}</button>)}
           </div>
+          {demoMsg && <p className="text-sm text-red-600">{demoMsg}</p>}
         </div>
       )}
     </div>

@@ -21,7 +21,7 @@ servers:
   - url: https://{project}.supabase.co/functions/v1/api
     variables:
       project:
-        default: your-project-ref
+        default: xqscpsytnferdggitdzf
   - url: http://127.0.0.1:54321/functions/v1/api
     description: supabase start (локально / Codespaces)
   - url: http://127.0.0.1:4010

@@ -22,7 +22,17 @@ export default function SitePage() {
   }, []);
 
   if (site === undefined) return <p>{t('app.loading')}</p>;
-  if (!site) return <div className="card">{t('res.siteNotFound')} {code && <code>{code}</code>}</div>;
+  if (!site) return (
+    <div className="card mx-auto max-w-md space-y-3 text-center">
+      <div className="text-4xl" aria-hidden>🔍</div>
+      <h1 className="text-lg font-semibold">{t('res.siteNotFound')}{code && <> · <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm dark:bg-slate-800">{code}</code></>}</h1>
+      <p className="text-sm text-slate-500">{t('s.notFoundHint')}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/map/" className="btn-primary">🗺️ {t('nav.map')}</Link>
+        <Link href="/" className="btn-ghost">{t('s.back')}</Link>
+      </div>
+    </div>
+  );
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="card space-y-1">

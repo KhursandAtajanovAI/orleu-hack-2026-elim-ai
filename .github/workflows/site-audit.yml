@@ -1,0 +1,34 @@
+name: Аудит сайта (перед финалом)
+# Собирает сайт из этой ветки (как pages.yml), раздаёт его локально по тому же пути
+# и прогоняет audit/site-audit.mjs: скриншоты, ошибки консоли, битые ссылки, вылезание по ширине.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: site-audit, cancel-in-progress: true }
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Сборка сайта из ветки
+        env:
+          NEXT_BASE_PATH: /orleu-hack-2026-elim-ai
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://xqscpsytnferdggitdzf.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhxc2Nwc3l0bmZlcmRnZ2l0ZHpmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3ODE3NTUsImV4cCI6MjExMTM1Nzc1NX0.Ki9i0rfeTUSxblDAfsdC7goNRlvRj5dAMogqMFvaJEA' }}
+          NEXT_PUBLIC_DEMO_MODE: 'true'
+        run: npm run build -w @kaida/web && mkdir -p /tmp/site && cp -r web/out /tmp/site/orleu-hack-2026-elim-ai
+      - name: Локальный сервер
+        run: (cd /tmp/site && python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
+      - run: npm i --no-save --no-package-lock playwright@1.49.1 && npx playwright install --with-deps chromium
+        working-directory: /tmp
+      - run: rm -rf audit/out && cp audit/site-audit.mjs /tmp/ && cd /tmp && BASE=http://localhost:8080/orleu-hack-2026-elim-ai/ OUT=$GITHUB_WORKSPACE/audit/out node site-audit.mjs > $GITHUB_WORKSPACE/audit/out-log.txt 2>&1 || true
+      - name: Результаты в ветку
+        run: |
+          mkdir -p audit/out; mv audit/out-log.txt audit/out/log.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A audit/out && git commit -m "audit: результаты прогона сайта (ветка)" && git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}
