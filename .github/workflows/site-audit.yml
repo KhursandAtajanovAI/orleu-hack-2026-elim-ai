@@ -4,7 +4,7 @@ name: Аудит сайта (перед финалом)
 on:
   push:
     branches: [claude/project-thread-cughe2]
-    paths: ['audit/site-audit.mjs', '.github/workflows/site-audit.yml', 'web/**']
+    paths: ['audit/site-audit.mjs', '.github/workflows/site-audit.yml']
   workflow_dispatch:
 permissions:
   contents: write
