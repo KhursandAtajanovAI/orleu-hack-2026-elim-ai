@@ -1,0 +1,54 @@
+name: Демо · фото настоящих упаковок
+
+# Скачивает фото упаковок из Open Food Facts и проверяет, что их распознаёт модель сайта.
+# Результат коммитится в demo/photos/ этой же ветки.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['demo/photos.txt', '.github/workflows/demo-photos.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q onnxruntime pillow numpy
+      - name: Модель
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download model-waste-yolo-0.1 -R "${{ github.repository }}" -p model.onnx -O /tmp/model.onnx
+      - name: Фото
+        run: |
+          mkdir -p demo/photos
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            curl -fsSL -A "kaida-demo/1.0 (hackathon)" -o "demo/photos/$name.jpg" "$url" \
+              || curl -fsSL -A "kaida-demo/1.0 (hackathon)" -o "demo/photos/$name.jpg" "${url/.full./.400.}" \
+              || echo "::warning::не скачано $name"
+          done < demo/photos.txt
+          ls -la demo/photos
+      - name: Распознавание
+        working-directory: ai
+        run: |
+          python - <<'PY' | tee ../demo/photos/result.txt
+          import glob
+          from PIL import Image
+          from app.detector import Detector
+          d = Detector('/tmp/model.onnx')
+          for f in sorted(glob.glob('../demo/photos/*.jpg')):
+              dets = d.detect(Image.open(f).convert('RGB'), conf=0.25, iou=0.45)
+              best = sorted(dets, key=lambda x: -x.confidence)[:3]
+              print(f.split('/')[-1], ' | '.join(f'{x.name} {x.confidence:.2f}' for x in best) or 'ничего')
+          PY
+      - name: Коммит
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add demo/photos
+          git commit -m "demo: фото упаковок и результат распознавания" || exit 0
+          git push
